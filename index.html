@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Κάρτες Μελέτης: Ο Πύρρος</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+
+    <div class="max-w-md w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">Ο Πύρρος</h1>
+            <p class="text-slate-500">Κάρτες Μελέτης Ιστορίας</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-2 rounded-full mb-4">
+            <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 6.66%"></div>
+        </div>
+        <p class="text-center text-sm font-medium text-slate-500 mb-6" id="counter">Κάρτα 1 από 15</p>
+
+        <!-- Card Container -->
+        <div class="perspective h-80 mb-8">
+            <div id="card-inner" class="flip-card-inner" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-front bg-white border-2 border-indigo-100">
+                    <div class="flex flex-col items-center">
+                        <span class="text-indigo-400 mb-4 text-4xl">❓</span>
+                        <h2 id="question-text" class="text-xl font-semibold text-center leading-tight">Φόρτωση ερώτησης...</h2>
+                        <p class="mt-6 text-xs text-slate-400 uppercase tracking-widest">Κάνε κλικ για την απάντηση</p>
+                    </div>
+                </div>
+                <div class="flip-card-back bg-indigo-600 text-white">
+                    <div class="flex flex-col items-center">
+                        <span class="text-indigo-200 mb-4 text-4xl">💡</span>
+                        <p id="answer-text" class="text-lg text-center leading-relaxed">Φόρτωση απάντησης...</p>
+                        <p class="mt-6 text-xs text-indigo-200 uppercase tracking-widest">Κάνε κλικ για την ερώτηση</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between gap-4">
+            <button onclick="prevCard()" class="flex-1 py-3 px-6 bg-white border border-slate-200 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50" id="prev-btn">
+                Προηγούμενη
+            </button>
+            <button onclick="nextCard()" class="flex-1 py-3 px-6 bg-indigo-600 rounded-xl font-semibold text-white hover:bg-indigo-700 transition-colors" id="next-btn">
+                Επόμενη
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const cards = [
+            { q: "Πότε άρχισε η Ήπειρος να παίζει σημαντικό ρόλο στην ελληνική ζωή;", a: "Τον 3ο αιώνα π.Χ." },
+            { q: "Ποια ήταν η πρωτεύουσα του κράτους που δημιούργησε ο Πύρρος;", a: "Η Αμβρακία." },
+            { q: "Τι είδους κτίρια έχτισε ο Πύρρος στις νέες πόλεις που ίδρυσε;", a: "Ναούς, θέατρα και μεγάλα τείχη για οχύρωση." },
+            { q: "Σε ποιες δραστηριότητες έστρεψε το ενδιαφέρον των κατοίκων ο Πύρρος;", a: "Στη γεωργία και το εμπόριο (για να μην είναι μόνο κτηνοτρόφοι)." },
+            { q: "Προς ποια κατεύθυνση θέλησε να επεκτείνει το κράτος του ο Πύρρος;", a: "Προς τη Δύση (όπως ο Μ. Αλέξανδρος στην Ανατολή)." },
+            { q: "Ποιοι ζήτησαν τη βοήθεια του Πύρρου κατά των Ρωμαίων;", a: "Αντιπρόσωποι από την πόλη του Τάραντα." },
+            { q: "Τι περιλάμβανε ο στρατός του Πύρρου στην εκστρατεία του στην Ιταλία;", a: "Πολύ στρατό, ιππικό και ελέφαντες." },
+            { q: "Πότε αποβιβάστηκε ο Πύρρος στην Ιταλία;", a: "Το 280 π.Χ." },
+            { q: "Τι σημαίνει η φράση «πύρρεια νίκη»;", a: "Σημαίνει μια νίκη που επιτεύχθηκε με πάρα πολλές απώλειες για το νικητή." },
+            { q: "Γιατί αναγκάστηκε ο Πύρρος να επιστρέψει στην Ήπειρο;", a: "Γιατί νικήθηκε από τους Ρωμαίους στην τρίτη τους μάχη." },
+            { q: "Ποιος Σπαρτιάτης ζήτησε τη βοήθεια του Πύρρου και γιατί;", a: "Ο Κλεώνυμος, για να τον βοηθήσει να γίνει βασιλιάς της Σπάρτης." },
+            { q: "Πώς κατάφεραν οι γυναίκες της Σπάρτης να προστατέψουν την πόλη τους;", a: "Έσκαψαν τη νύχτα και ύψωσαν ένα χωμάτινο τείχος." },
+            { q: "Γιατί ο Πύρρος εγκατέλειψε τελικά την πολιορκία της Σπάρτης;", a: "Λόγω της ηρωικής αντίστασης των ανδρών και των γυναικών της πόλης." },
+            { q: "Πώς και πότε πέθανε ο Πύρρος;", a: "Σκοτώθηκε στο Άργος το 272 π.Χ. κατά τη διάρκεια νυχτερινής σύγκρουσης." },
+            { q: "Τι συνέβη στον ελληνικό χώρο μετά τον θάνατο του Πύρρου;", a: "Έλειψε ένας άξιος αρχηγός την εποχή που οι Ρωμαίοι απειλούσαν την Ελλάδα." }
+        ];
+
+        let currentIndex = 0;
+        const questionEl = document.getElementById('question-text');
+        const answerEl = document.getElementById('answer-text');
+        const counterEl = document.getElementById('counter');
+        const progressBar = document.getElementById('progress-bar');
+        const cardInner = document.getElementById('card-inner');
+        const prevBtn = document.getElementById('prev-btn');
+
+        function updateCard() {
+            // Reset flip before changing text
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                questionEl.textContent = cards[currentIndex].q;
+                answerEl.textContent = cards[currentIndex].a;
+                counterEl.textContent = `Κάρτα ${currentIndex + 1} από ${cards.length}`;
+                progressBar.style.width = `${((currentIndex + 1) / cards.length) * 100}%`;
+                prevBtn.disabled = currentIndex === 0;
+            }, 150);
+        }
+
+        function nextCard() {
+            if (currentIndex < cards.length - 1) {
+                currentIndex++;
+                updateCard();
+            } else {
+                // Return to start
+                currentIndex = 0;
+                updateCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        // Initialize
+        window.onload = updateCard;
+    </script>
+</body>
+</html>
